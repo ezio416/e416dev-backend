@@ -221,6 +221,17 @@ def rewrite_timestamps() -> None:
         files.write_timestamp(ts['key'], ts['ts'])
 
 
+def rhino() -> None:
+    tokens = {
+        'core': api.get_token_core(),
+        'live': api.get_token_live(),
+    }
+
+    api.add_warriors_club_campaign(tokens, 114118, 156208)
+    files.warriors_to_json()
+    github.send_warrior()
+
+
 def warriors_to_github() -> None:
     files.warriors_to_json()
     github.send_warrior()
