@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2026-02-07
-
 import time
 
 import discord_webhook as dc
@@ -37,7 +34,7 @@ def execute_schedule(url: str, embed: dc.DiscordEmbed, map: dict, tmx: dict = {}
     execute(webhook)
 
 
-def execute_warrior(url: str, embed: dc.DiscordEmbed, map: dict, token: auth.Token | None = None) -> None:
+def execute_warrior(url: str, embed: dc.DiscordEmbed, map: dict, token: auth.WebServicesToken | None = None) -> None:
     at: int = map['authorTime']
     wm: int = map['warriorTime']
     wr: int = map['worldRecord']

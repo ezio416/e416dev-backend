@@ -1,6 +1,3 @@
-# c 2025-02-16
-# m 2026-02-06
-
 import datetime as dt
 import time
 import uuid

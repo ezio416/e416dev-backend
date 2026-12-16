@@ -1,6 +1,3 @@
-# c 2024-12-26
-# m 2026-02-04
-
 import multiprocessing
 import os
 import time

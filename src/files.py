@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2026-02-07
-
 import datetime as dt
 import json
 import sqlite3 as sql

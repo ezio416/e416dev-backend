@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2026-10-18
-
 import datetime as dt
 import typing
 
@@ -166,30 +163,27 @@ def get_tmx_info(uid: str) -> dict:
 
 def get_token_core() -> auth.Token:
     utils.log('info: getting core token')
-    return auth.get_token(
-        auth.audience_core,
+    return auth.ServiceToken.get(
+        auth.AUDIENCE_CORE,
         os.environ['TM_E416DEV_SERVER_USERNAME'],
         os.environ['TM_E416DEV_SERVER_PASSWORD'],
-        os.environ['TM_E416DEV_AGENT'],
-        True
+        os.environ['TM_E416DEV_AGENT']
     )
 
 
 def get_token_live() -> auth.Token:
     utils.log('info: getting live token')
-    return auth.get_token(
-        auth.audience_live,
+    return auth.ServiceToken.get(
+        auth.AUDIENCE_LIVE,
         os.environ['TM_E416DEV_SERVER_USERNAME'],
         os.environ['TM_E416DEV_SERVER_PASSWORD'],
-        os.environ['TM_E416DEV_AGENT'],
-        True
+        os.environ['TM_E416DEV_AGENT']
     )
 
 
 def get_token_oauth() -> auth.Token:
     utils.log('info: getting oauth token')
-    return auth.get_token(
-        auth.audience_oauth,
+    return auth.OAuthToken.get(
         os.environ['TM_OAUTH_IDENTIFIER'],
         os.environ['TM_OAUTH_SECRET']
     )

@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2026-03-01
-
 import base64
 import hashlib
 import time

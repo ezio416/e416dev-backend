@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2025-08-05
-
 import datetime
 import re
 import time

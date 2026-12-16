@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2026-12-16
-
 import csv
 
 from nadeo_api import auth, config, core, live

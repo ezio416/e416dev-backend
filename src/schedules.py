@@ -1,6 +1,3 @@
-# c 2025-01-27
-# m 2026-09-25
-
 import json
 import typing
 import zipfile
