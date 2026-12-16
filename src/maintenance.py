@@ -1,5 +1,5 @@
 # c 2025-01-27
-# m 2026-02-07
+# m 2026-12-16
 
 import csv
 
@@ -12,6 +12,84 @@ import github
 import schedules
 import utils
 import webhooks
+
+
+def add_missing_totds_260616() -> None:
+    missing = (
+        ('ipfvBRubBLg5N4u73m9BsD487a9', 49305),  # 2025-10-18
+        ('ncP9iLxN3Y7YEzViuw4v8PBDYb6', 42285),  # 2026-04-23
+        ('1YQHtLysiPnl050KtUd04S7INH9', 39745),  # 2026-04-24
+        ('tuDrRObN1uMDzoVrtyYFdPesCL5', 39108),  # 2026-04-25
+        ('sE1FxuJDr3UkvWVatChXjEyu1Uk', 49898),  # 2026-06-10
+        ('T2eYQTqzN0Yx595NKhGAePwNPl2', 45571)   # 2026-06-11
+    )
+
+    with files.Cursor(FILE_DB) as db:
+        for uid, wr in missing:
+            map = dict(db.execute(f'SELECT * FROM Totd WHERE "mapUid" = "{uid}";').fetchone())
+            map['worldRecord'] = wr
+            map['warriorTime'] = utils.calc_warrior_time(map['authorTime'], wr, 0.125)
+
+            db.execute(f'''
+                INSERT INTO WarriorTotd (
+                    authorTime,
+                    date,
+                    mapUid,
+                    name,
+                    reason,
+                    warriorTime,
+                    worldRecord,
+                    mapId,
+                    goldTime
+                ) VALUES (
+                    "{map['authorTime']}",
+                    "{map['year']}-{str(map['month']).zfill(2)}-{str(map['monthDay']).zfill(2)}",
+                    "{map['mapUid']}",
+                    "{map['name']}",
+                    {f'"{map['reason']}"' if 'reason' in map and map['reason'] else 'NULL'},
+                    "{map['warriorTime']}",
+                    "{map['worldRecord']}",
+                    "{map['mapId']}",
+                    "{map['goldTime']}"
+                );
+            ''')
+
+
+def add_missing_totds_260925() -> None:
+    missing = (
+        ('Bu0ESmMUJFUrWluSJWpa5S3wgXm', 38105),  # 2026-09-24
+        ('J4ZRZOEFXhPaKzE2o_K9gClZIy8', 45971)   # 2026-09-25
+    )
+
+    with files.Cursor(FILE_DB) as db:
+        for uid, wr in missing:
+            map = dict(db.execute(f'SELECT * FROM Totd WHERE "mapUid" = "{uid}";').fetchone())
+            map['worldRecord'] = wr
+            map['warriorTime'] = utils.calc_warrior_time(map['authorTime'], wr, 0.125)
+
+            db.execute(f'''
+                INSERT INTO WarriorTotd (
+                    authorTime,
+                    date,
+                    mapUid,
+                    name,
+                    reason,
+                    warriorTime,
+                    worldRecord,
+                    mapId,
+                    goldTime
+                ) VALUES (
+                    "{map['authorTime']}",
+                    "{map['year']}-{str(map['month']).zfill(2)}-{str(map['monthDay']).zfill(2)}",
+                    "{map['mapUid']}",
+                    "{map['name']}",
+                    {f'"{map['reason']}"' if 'reason' in map and map['reason'] else 'NULL'},
+                    "{map['warriorTime']}",
+                    "{map['worldRecord']}",
+                    "{map['mapId']}",
+                    "{map['goldTime']}"
+                );
+            ''')
 
 
 def process_icy_f25() -> None:
@@ -91,7 +169,7 @@ def process_u10s() -> None:
     def load_csv() -> dict:
         data: list = []
 
-        with open('data/u10s_2.csv') as f:
+        with open('data/u10s_3.csv') as f:
             for i, line in enumerate(csv.reader(f)):
                 if not i:
                     continue
@@ -118,18 +196,20 @@ def process_u10s() -> None:
                     warriorTime,
                     worldRecord,
                     clubId,
-                    clubName
+                    clubName,
+                    goldTime
                 ) VALUES (
                     "{map[0]}",
                     "{map[1]}",
+                    "{map[7]}",
                     "{map[2]}",
-                    "{map[3]}",
+                    {int(map[3])},
                     {int(map[4])},
                     {int(map[5])},
                     {int(map[6])},
-                    {int(map[7])},
                     {club_id},
-                    "{club_name}"
+                    "{club_name}",
+                    0
                 )
             ''')
 
@@ -146,13 +226,69 @@ def warriors_to_github() -> None:
     github.send_warrior()
 
 
+def webhooks_missing_totds_260616() -> None:
+    missing = (
+        'ipfvBRubBLg5N4u73m9BsD487a9',  # 2025-10-18
+        'ncP9iLxN3Y7YEzViuw4v8PBDYb6',  # 2026-04-23
+        '1YQHtLysiPnl050KtUd04S7INH9',  # 2026-04-24
+        'tuDrRObN1uMDzoVrtyYFdPesCL5',  # 2026-04-25
+        'sE1FxuJDr3UkvWVatChXjEyu1Uk',  # 2026-06-10
+        'T2eYQTqzN0Yx595NKhGAePwNPl2'   # 2026-06-11
+    )
+
+    token = api.get_token_live()
+
+    with files.Cursor(FILE_DB) as db:
+        for uid in missing:
+            map = dict(db.execute(f'SELECT * FROM WarriorTotd WHERE "mapUid" = "{uid}";').fetchone())
+
+            webhooks.execute_warrior(
+                os.environ['DCWH_TM_WARRIOR_UPDATES'],
+                webhooks.dc.DiscordEmbed(
+                    f'Track of the Day {map['date']}',
+                    f'[{utils.strip_format_codes(map['name'])}](https://trackmania.io/#/leaderboard/{map['mapUid']})',
+                    color=COLOR_WARRIOR
+                ),
+                map,
+                token
+            )
+
+
+def webhooks_missing_totds_260925() -> None:
+    missing = (
+        'Bu0ESmMUJFUrWluSJWpa5S3wgXm',  # 2026-09-24
+        'J4ZRZOEFXhPaKzE2o_K9gClZIy8'   # 2026-09-25
+    )
+
+    token = api.get_token_live()
+
+    with files.Cursor(FILE_DB) as db:
+        for uid in missing:
+            a = db.execute(f'SELECT * FROM WarriorTotd WHERE "mapUid" = "{uid}";')
+            b = a.fetchone()
+            map = dict(b)
+
+            webhooks.execute_warrior(
+                os.environ['DCWH_TM_WARRIOR_UPDATES'],
+                webhooks.dc.DiscordEmbed(
+                    f'Track of the Day {map['date']}',
+                    f'[{utils.strip_format_codes(map['name'])}](https://trackmania.io/#/leaderboard/{map['mapUid']})',
+                    color=COLOR_WARRIOR
+                ),
+                map,
+                token
+            )
+
+
 def main() -> None:
     config.debug_logging = True
     config.wait_between_requests_ms = 500
 
     tokens = api.get_tokens()
 
-    # print(utils.calc_warrior_time(19294, 8272, 0.5))
+    # webhooks.totd(tokens)
+
+    # print(utils.calc_warrior_time(38118, 11644, 0.125))
     # process_u10s()
     # add_club_campaign_warriors(9, 35357)  # openplanet school
     # warriors_to_github()
@@ -185,6 +321,24 @@ def main() -> None:
     # print(utils.calc_warrior_time(663942, 562727, 0.375))
     # webhooks.weekly_grand_warrior(None)
 
+    # webhooks.seasonal_warriors(tokens)
+
+    # files.tables_to_json()
+    # github.send_regular()
+
+    # add_missing_totds_260616()
+    # webhooks_missing_totds_260616()
+    # files.warriors_to_json()
+    # github.send_warrior()
+
+    # add_missing_totds_260925()
+    # webhooks_missing_totds_260925()
+    # files.warriors_to_json()
+    # github.send_warrior()
+
+    # github._send_multi((FILE_TOTD,))
+
+    # schedules.seasonal_warriors(tokens)
     # webhooks.seasonal_warriors(tokens)
 
     pass
