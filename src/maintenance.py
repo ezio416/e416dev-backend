@@ -89,6 +89,80 @@ def add_missing_totds_260925() -> None:
             ''')
 
 
+def learn_campaign(tokens) -> None:
+    UIDS = (
+        'lbSrQkBuCdvIg5jzkzRacE79Aci',
+        'ei0C_a2Pt5b4YNzx874FvekmbZk',
+        'iwNVoeefkZR1GDkfekEfFTN1eKf',
+        'vCnQoiin4KlVZsP74eMj50UWUL5',
+        'klpkYAbZA_qIt5OoS_e2YsxLvQl',
+        'wTs56k5rfQGzDLv6h3Gssw_M4bg',
+        'I9A43IFd0Ab5ni0J6bZMRVvDLV6',
+        'MBGel1TgQ6uav5Q8hwWNoGp0nkc',
+        'UCeg3xHME3YD2k2FJzQRBo3bh2c',
+        'mzOuq51ilTsR0hispk6wzswLty2',
+        'iNOLfK349tTLFu5P_8rpfQ275ob',
+        'wzsFrN4Dc_O54ALbVvs2jGK5Wlf',
+        'YyStT5CUV1A7WaI3xY3f6LMcz_m',
+        'g9VIBeKxwJ8m2o4nT9duQfM1lHb',
+        'w09q6cl7db2o_2tVD1WLyeCa8O1',
+        'eONFQTItKRDjyDheuCsQL_cc2lm',
+        'DmOlEpCLtwPN_z946tHtljqaYq0',
+        'bqEVkSh8oJxOGo70_BKJsMLl0Q2',
+        'mpx2WC1kbauMYhm8Ijhw_cRpzwj',
+        'FyI8UJWNeKFW3YLKcFPB8EJ5UGh',
+        '6QNLdD2D8MjXtvLZdTqovku5JE6',
+        'BfOt8uVWY6K4p_fJ8t77H1yjUdk',
+        'lCsCE45PvN2JdY8CXKJXO5_fNo',
+        'M2_vZIqf4lqblJcxxX_Gr5aDnol',
+        'B45e664ZFDWfS6BkHoIwSODGt_g',
+    )
+
+    info = core.get_map_info(tokens['core'], UIDS)
+
+    for map in info:
+        map['wr'] = live.get_map_leaderboard(tokens['live'], map['mapUid'], length=1)['tops'][0]['top'][0]['score']
+        map['wm'] = utils.calc_warrior_time(map['authorScore'], map['wr'])
+
+    info = sorted(info, key=lambda x:x['name'])
+
+    with files.Cursor(FILE_DB) as db:
+        for i, map in enumerate(info):
+            db.execute(f'''
+                INSERT INTO WarriorOther (
+                    authorTime,
+                    campaignId,
+                    campaignName,
+                    clubId,
+                    clubName,
+                    mapIndex,
+                    mapUid,
+                    name,
+                    reason,
+                    warriorTime,
+                    worldRecord,
+                    mapId,
+                    goldTime
+                ) VALUES (
+                    {int(map['authorScore'])},
+                    1,
+                    "Learn",
+                    0,
+                    "",
+                    {i},
+                    "{map['mapUid']}",
+                    "{map['name']}",
+                    NULL,
+                    {int(map['wm'])},
+                    {int(map['wr'])},
+                    "{map['mapId']}",
+                    {int(map['goldScore'])}
+                )
+            ''')
+
+    warriors_to_github()
+
+
 def process_icy_f25() -> None:
     def load_csv() -> list:
         data: list = []
@@ -348,6 +422,8 @@ def main() -> None:
 
     # schedules.seasonal_warriors(tokens)
     # webhooks.seasonal_warriors(tokens)
+
+    # learn_campaign(tokens)
 
     pass
 
