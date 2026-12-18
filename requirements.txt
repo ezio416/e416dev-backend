@@ -1,5 +1,5 @@
 discord-webhook
 flask
-nadeo-api>=1.0.2
+nadeo-api>=1.0.3
 pytz
 requests
